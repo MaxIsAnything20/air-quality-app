@@ -1,0 +1,51 @@
+name: Deploy API to AWS
+
+# Manual for now: run it from the Actions tab once AWS is set up (AWS_SETUP.md).
+# Uses GitHub's OIDC login, so no long-lived AWS keys are stored in GitHub.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  id-token: write # lets GitHub request a short-lived AWS token
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:lambda
+
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+      - name: Deploy with SAM
+        run: |
+          sam deploy \
+            --stack-name mframapa-api \
+            --resolve-s3 \
+            --capabilities CAPABILITY_IAM \
+            --no-confirm-changeset \
+            --no-fail-on-empty-changeset \
+            --parameter-overrides \
+              AirNowApiKey=${{ secrets.AIRNOW_API_KEY }} \
+              PurpleAirApiKey=${{ secrets.PURPLEAIR_API_KEY }} \
+              GeminiApiKey=${{ secrets.GEMINI_API_KEY }} \
+              AllowedOrigin=${{ vars.ALLOWED_ORIGIN || '*' }}
+
+      - name: Show API URL
+        run: aws cloudformation describe-stacks --stack-name mframapa-api --query "Stacks[0].Outputs" --output table

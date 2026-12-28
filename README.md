@@ -1,5 +1,7 @@
 # Mframapa
 
+[![CI](https://github.com/MaxIsAnything20/air-quality-app/actions/workflows/ci.yml/badge.svg)](https://github.com/MaxIsAnything20/air-quality-app/actions/workflows/ci.yml)
+
 Track the air you actually breathe — current conditions, a personal exposure score, cleaner-route planning with turn-by-turn navigation, indoor air estimates, and group/event air-quality tracking, all in one mobile-first web app.
 
 ## Stack
@@ -9,6 +11,17 @@ Track the air you actually breathe — current conditions, a personal exposure s
 - react-leaflet (OpenStreetMap tiles)
 - Upstash Redis (via @upstash/redis) for groups/events/push subscriptions
 - Vercel serverless functions (api/) as the backend, all on free tiers
+- Docker (multi-stage image) and AWS Lambda + API Gateway (AWS SAM) as alternative deploy targets
+- GitHub Actions CI: tests, build, template lint, container smoke test
+
+See [HOW_IT_WORKS.md](HOW_IT_WORKS.md) for the Docker/AWS/CI architecture and [AWS_SETUP.md](AWS_SETUP.md) to deploy the API to AWS.
+
+### Run with Docker
+
+```
+docker build -t mframapa .
+docker run -p 8080:8080 --env-file .env mframapa
+```
 
 ## Run it
 
