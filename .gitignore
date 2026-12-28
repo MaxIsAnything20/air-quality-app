@@ -23,3 +23,6 @@ dist-ssr
 
 # TypeScript incremental build info
 *.tsbuildinfo
+dist-server
+dist-lambda
+.aws-sam
